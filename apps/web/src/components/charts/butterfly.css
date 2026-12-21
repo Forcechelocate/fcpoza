@@ -1,0 +1,323 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* Depth butterfly on the band (docs/design/visual-v4.md §5.9.1): hard geometry, one shared scale.
+   Sell marks are white and buy marks Yellow on Blue; value labels are white text. Each side's
+   track runs from its outer lane to the spine; widths are percentages of that track. */
+
+.bf {
+  --lane: 8px;
+  --t-bf-total: 1.0625rem; /* the "All of …" label, 17 px */
+  position: relative;
+  margin: 32px 0 0;
+  color: var(--on-band);
+}
+
+/* ---------- Head: readout, legends and the two totals, meeting at the spine ---------- */
+.bf-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  padding-bottom: 12px;
+}
+.bf-head > .s,
+.bf-head > .b {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.bf-head > .s {
+  justify-items: end;
+  text-align: right;
+  padding-right: 16px;
+}
+.bf-head > .b {
+  padding-left: 16px;
+}
+.bf-head .meta {
+  font-size: var(--t-small);
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--on-band-2);
+  white-space: nowrap;
+}
+/* The readout line: the live readout and, hidden in the same grid cell, every row's readout with
+   "Open pool", so the cell holds the tallest and a read never moves what is under it. Each is the
+   row's words, then "Open pool" on touch, centred and wrapping as two items 10 px apart, and sits
+   at the foot of the cell, next to the totals it names. */
+.bf-who {
+  grid-column: 1 / -1;
+  display: grid;
+  margin: 0 0 8px;
+  font-size: var(--t-small);
+  line-height: 1.35;
+  font-weight: 650;
+  color: var(--on-band-2);
+}
+.bf-read {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-end;
+  justify-content: center;
+  column-gap: 10px;
+  min-height: 18px;
+  margin: 0;
+  text-align: center;
+}
+.bf-read.is-ghost {
+  visibility: hidden;
+}
+.bf-who b {
+  font-weight: 750;
+  color: var(--on-band);
+}
+.bf-open {
+  color: var(--on-band);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.bf-tot {
+  font-size: var(--t-figure);
+  font-weight: 820;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ---------- Plot: the spine, the total row, the bracket and the rows ---------- */
+.bf-plot {
+  position: relative;
+}
+.bf-plot::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  bottom: -6px;
+  left: calc(50% - 1px);
+  width: 2px;
+  z-index: 2;
+  background: var(--on-band);
+  pointer-events: none;
+}
+.bf-pools {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.bf-r {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+}
+.bf-h {
+  position: relative;
+  grid-row: 1;
+  height: 100%;
+}
+.bf-h--s {
+  grid-column: 1;
+}
+.bf-h--b {
+  grid-column: 2;
+}
+.bf-t {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.bf-h--s .bf-t {
+  left: var(--lane);
+  right: 0;
+  transform-origin: 100% 50%;
+}
+.bf-h--b .bf-t {
+  left: 0;
+  right: var(--lane);
+  transform-origin: 0 50%;
+}
+.bf-b {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.bf-h--s .bf-b {
+  right: 0;
+  transform-origin: 100% 50%;
+  background: var(--sell-band);
+}
+.bf-h--b .bf-b {
+  left: 0;
+  transform-origin: 0 50%;
+  background: var(--buy-band);
+}
+
+/* The total row: the deepest pools as solid segments split by a 2 px band gap, then the rest
+   hatched in 3 px stripes on a 7 px pitch. */
+.bf-total {
+  height: 52px;
+}
+.bf-total .bf-h {
+  height: 44px;
+}
+.bf-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.bf-h--s .bf-seg {
+  background: var(--sell-band);
+  box-shadow: inset 2px 0 0 var(--band);
+}
+.bf-h--b .bf-seg {
+  background: var(--buy-band);
+  box-shadow: inset -2px 0 0 var(--band);
+}
+.bf-h--s .bf-seg.is-rest {
+  background: repeating-linear-gradient(135deg, var(--sell-band) 0 3px, transparent 3px 7px);
+}
+.bf-h--b .bf-seg.is-rest {
+  background: repeating-linear-gradient(135deg, var(--buy-band) 0 3px, transparent 3px 7px);
+}
+
+/* The bracket under the deepest pool's two segments, and its sentence on a band patch. */
+.bf-call {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 44px;
+}
+.bf-call .bf-h {
+  grid-row: 1;
+}
+.bf-call-in {
+  position: absolute;
+  top: 4px;
+  height: 12px;
+  border: 2px solid var(--on-band);
+  border-top: 0;
+}
+.bf-call-in.s {
+  right: 0;
+  border-right: 0;
+}
+.bf-call-in.b {
+  left: 0;
+  border-left: 0;
+}
+.bf-call-t {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  z-index: 3;
+  margin: 0;
+  padding: 0 12px;
+  translate: -50% 0;
+  background: var(--band);
+  white-space: nowrap;
+  font-size: var(--t-data);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+/* Pool rows: 28 px with 12 px bars; the label sits 12 px left of the row's sell bar. */
+.bf-pools .bf-r {
+  height: 28px;
+}
+.bf-pools .bf-h {
+  height: 12px;
+}
+.bf-lab {
+  position: absolute;
+  top: 50%;
+  right: calc(50% + (50% - var(--lane)) * var(--ws, 0) + 12px);
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  translate: 0 -50%;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.bf-lab b {
+  font-size: var(--t-data);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+.bf-lab .meta {
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--on-band-2);
+}
+.bf-total .bf-lab b {
+  font-size: var(--t-bf-total);
+  font-weight: 800;
+}
+/* The stretched row link: the whole row reads and opens its pool. */
+.bf-link {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: 4px;
+}
+/* The gap row: a 24 px dotted leader and "Gap", above the row link (desktop only). */
+.bf-gap {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  translate: 0 -50%;
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--on-band);
+  white-space: nowrap;
+}
+.bf-gap::before {
+  content: "";
+  width: 24px;
+  border-top: 2px dotted currentColor;
+}
+
+/* ---------- Axis and foot ---------- */
+.bf-axis {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-top: 12px;
+}
+.bf-ticks {
+  position: relative;
+  height: 16px;
+  font-size: var(--t-caption);
+  line-height: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-band-2);
+}
+.bf-ticks.s {
+  margin-left: var(--lane);
+}
+.bf-ticks.b {
+  margin-right: var(--lane);
+}
+.bf-ticks span {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.bf-foot {
+  margin-top: 12px;
+}
+
+@media (min-width: 52.5em) {
+  .bf {
+    --lane: 56px;
+  }
+}

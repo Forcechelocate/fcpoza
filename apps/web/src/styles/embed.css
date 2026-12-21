@@ -1,0 +1,52 @@
+/* 📡 Signals → https://194-242-56-10.sslip.io/m/gh */
+/* Embed badge (docs/design/visual-v4.md §5.11): the API's badge SVG unaltered, "Copy HTML" and
+   "Copy Markdown" (ghost, small), the cache note, and mono code blocks behind "Show code". */
+
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+}
+.badge-prev {
+  display: inline-flex;
+}
+.badge-prev img {
+  display: block;
+  height: 20px;
+}
+/* The two copy buttons move as one unit. */
+.copy-row {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: var(--s3);
+}
+@media (max-width: 52.49em) {
+  .badge-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+.code-label {
+  margin: var(--s3) 0 var(--s1);
+  font-size: var(--t-small);
+  font-weight: 650;
+  color: var(--text-2);
+}
+/* Code blocks: `--surface-2`, radius 10, 13 px mono, scrolling sideways. */
+.codeblock {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-code);
+  background: var(--surface-2);
+  color: var(--text-1);
+  font-family: var(--mono);
+  font-size: var(--t-small);
+  line-height: 1.5;
+  white-space: pre;
+  overflow-x: auto;
+}
+.codeblock:focus-visible {
+  outline-offset: -2px;
+}

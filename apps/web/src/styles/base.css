@@ -1,0 +1,357 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/* Base (docs/design/visual-v4.md §3.4, §5.3): reset, the body, focus rings (Yellow on the band
+   and the ink block), the type roles, eyebrows (the only uppercase), links and the page width.
+   Every number is tabular; the floor is 12 px. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--chrome-h) + 8px);
+  background: var(--canvas);
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--canvas);
+  color: var(--text-1);
+  font-family: var(--sans);
+  font-size: var(--t-body);
+  font-weight: 450;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: clip;
+}
+
+/* The app column: a flex column of at least the viewport, so a short page rests its footer on
+   the viewport bottom. */
+#root {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul,
+figure {
+  margin: 0;
+}
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+h1,
+h2,
+h3 {
+  font-weight: 800;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  letter-spacing: inherit;
+}
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+}
+button,
+a,
+input,
+summary,
+[role="radio"] {
+  touch-action: manipulation;
+}
+svg {
+  display: block;
+}
+table {
+  border-collapse: collapse;
+}
+code,
+kbd,
+samp,
+pre,
+.mono,
+.addr {
+  font-family: var(--mono);
+  font-size: var(--t-ui);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.addr {
+  overflow-wrap: anywhere;
+}
+
+/* Focus (A2): instant, 2 px, never covered (scroll-padding-top above); Yellow on the band and on
+   the ink block, where the light focus Blue would vanish. */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.band :focus-visible,
+.ink :focus-visible,
+.ink:focus-visible {
+  outline-color: var(--focus-band);
+}
+::selection {
+  background: rgb(0 0 255 / 0.18);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The page width: 1312 px of content, centred, inside the gutters of §3.5. */
+.wrap {
+  width: 100%;
+  max-width: calc(var(--content) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---------- Type roles (§3.4) ---------- */
+/* Mono caps are for eyebrows only: the one line of metadata above a title, a band or a fact. */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: var(--t-caption);
+  font-weight: 500;
+  line-height: 1.34;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--text-2);
+}
+.eb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+}
+.mega {
+  font-size: var(--t-mega);
+  font-weight: 850;
+  line-height: 0.8;
+  letter-spacing: -0.062em;
+  margin-left: -0.045em;
+  white-space: nowrap;
+}
+.title {
+  font-size: var(--t-title);
+  font-weight: 850;
+  line-height: 0.86;
+  letter-spacing: -0.058em;
+  margin-left: -0.035em;
+  text-wrap: balance;
+}
+.display,
+.h1 {
+  font-size: var(--t-display);
+  font-weight: 800;
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.say {
+  font-size: var(--t-say);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  max-width: 15ch;
+}
+.answer {
+  font-size: var(--t-answer);
+  font-weight: 750;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  max-width: 26ch;
+}
+.h2 {
+  font-size: var(--t-h2);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.kpi {
+  font-size: var(--t-kpi);
+  font-weight: 820;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+.figure {
+  font-size: var(--t-figure);
+  font-weight: 820;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+.lead {
+  font-size: var(--t-lead);
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+.take,
+.takeaway {
+  font-size: var(--t-body);
+  line-height: 1.45;
+  color: var(--text-2);
+  max-width: 40ch;
+  text-wrap: pretty;
+}
+.prose {
+  font-size: var(--t-body);
+  line-height: 1.6;
+  max-width: 66ch;
+}
+.meta {
+  font-size: var(--t-small);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+.cap,
+.caption {
+  font-size: var(--t-caption);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+.small {
+  font-size: var(--t-small);
+  line-height: 1.4;
+}
+.t2,
+.muted,
+.faint {
+  color: var(--text-2);
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+.nowrap {
+  white-space: nowrap;
+}
+@media (max-width: 37.49em) {
+  .lead {
+    font-size: var(--t-body);
+  }
+}
+/* On the band and on the ink block, secondary text takes the surface's own second tier. */
+.band :is(.eyebrow, .meta, .cap, .caption, .t2, .muted, .faint, .take, .takeaway) {
+  color: var(--on-band-2);
+}
+.ink :is(.eyebrow, .meta, .cap, .caption, .t2, .muted, .faint, .take, .takeaway) {
+  color: var(--on-ink-2);
+}
+
+/* "—" (D6): an unknown value, not a tab stop; its reason is a hover tooltip above a row's link. */
+.dash,
+.unknown {
+  color: var(--text-2);
+}
+.dash[title] {
+  position: relative;
+  z-index: 1;
+  cursor: help;
+}
+
+/* ---------- Links (§5.3) ---------- */
+/* Strong link: "How it's measured", "See all gaps", "See an example scorecard". */
+.ulink {
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: currentColor;
+}
+/* Prose link and the quiet trigger of the snapshot and demo lines. */
+.plink,
+.tlink,
+.quiet-link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--line-2);
+}
+.quiet-link {
+  color: var(--text-1);
+  font-weight: 650;
+  text-decoration-color: currentColor;
+}
+.band :is(.plink, .tlink) {
+  text-decoration-color: var(--on-band-2);
+}
+/* Touch (A5): a standalone link or trigger gains a 44 × 44 hit area from a centred layer. */
+@media (pointer: coarse) {
+  .touch-hit {
+    position: relative;
+  }
+  .touch-hit::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(44px, calc(100% + 16px));
+    height: max(44px, calc(100% + 24px));
+    translate: -50% -50%;
+  }
+}
+
+/* Rolled numbers never break across lines (§4.3 "Number change"). */
+.roll {
+  white-space: nowrap;
+}
+.nt-ch {
+  display: inline-block;
+}
+
+/* The tween clock's element (lib/motion.ts): present, invisible, 0 × 0. */
+.clock {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}

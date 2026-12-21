@@ -1,0 +1,147 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* Token (docs/design/visual-v4.md §6.8): the title section, the band with the butterfly scoped to
+   the token, the facts row over the band, the pools table sheet and the about panel. Page-local
+   classes carry the `token-` prefix; the band, blocks, facts, tables and charts come from styles/
+   and components/. Rhythm as on Pool: back link, 8 to the eyebrow, 12 to the title, 12 to the name,
+   24 to the band; the facts row overlaps the band; 24 to the sheet, 24 to the panel. */
+
+/* ---------- Title section ---------- */
+.token-eb {
+  margin-top: var(--s2);
+}
+.token-ttl-main {
+  min-width: 0;
+}
+.token-title {
+  overflow-wrap: anywhere;
+}
+.token-name {
+  margin-top: var(--s3);
+  font-size: var(--t-pair);
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.token-error {
+  margin-top: var(--s5);
+}
+
+/* ---------- The band ---------- */
+.token-band .bf {
+  margin-top: var(--s5);
+}
+.token-band-empty {
+  margin-top: var(--s4);
+}
+@media (max-width: 52.49em) {
+  .token-ph-hide {
+    display: none;
+  }
+}
+
+/* ---------- Facts row: the route is a name, not a measurement ---------- */
+/* Set at the h2 size on the value's line box, so the numbers stay the loudest values. */
+.token-facts .fact:nth-child(3) dd {
+  font-size: var(--t-h2);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.token-route {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--on-ink-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .token-route:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* ---------- The pools table sheet ---------- */
+.token-pools {
+  margin-top: var(--s5);
+}
+.token-sheet-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s2) var(--s4);
+  align-items: start;
+  padding: var(--s6) var(--s6) var(--s4);
+}
+.token-sheet-head .h2 {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+}
+.token-sheet-head .takeaway {
+  grid-column: 1 / -1;
+  max-width: 60ch;
+}
+.token-sheet-ctl {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+}
+.token-sheet > .tbl-caption {
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 52.49em) {
+  .token-sheet-head {
+    padding: var(--s5) var(--s4) var(--s4);
+  }
+}
+
+/* ---------- Loading (ST1): the final sizes ---------- */
+.token-skel-text {
+  display: grid;
+}
+.token-skel-line {
+  display: block;
+  height: 1lh;
+  padding-block: 0.14em;
+}
+.token-skel-band {
+  gap: 0;
+}
+.token-skel-head {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  margin-top: 56px;
+  padding-bottom: 12px;
+}
+.token-skel-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  align-items: center;
+  height: 28px;
+}
+.token-skel-row.is-total {
+  height: 52px;
+  margin-bottom: 44px;
+}
+.token-skel-band .is-sell {
+  justify-self: end;
+}
+.token-skel-facts {
+  display: grid;
+  gap: var(--s5);
+}
+.token-skel-facts > span {
+  display: grid;
+  gap: var(--s2);
+}
+.token-skel-facts .skel {
+  background: var(--g80);
+}
+@media (min-width: 64em) {
+  .token-skel-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s6);
+  }
+}

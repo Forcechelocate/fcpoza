@@ -1,0 +1,219 @@
+/* Motion (docs/design/visual-v4.md §3.8, §4). Written no-motion first: every transform and keyframe
+   that moves sits inside @media (prefers-reduced-motion: no-preference). Only transform, opacity
+   and clip-path animate; never box-shadow, never `all`; nothing loops. The first view, popovers,
+   tooltips, sheets, disclosures and the nav indicator are Web Animations (lib/firstView.ts,
+   ui/*.tsx, shell/Nav.tsx) on the same tokens. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Press: scale 0.97 (blocks 0.985) over 120 ms, landing on pointer-down. */
+  .btn:active,
+  .seg-item:active,
+  .icon-btn:active,
+  .disc-btn:active,
+  .fresh:active,
+  .opt:active,
+  .back:active,
+  .dexf-row:active {
+    transform: scale(var(--press-scale));
+  }
+  .is-dest:active {
+    transform: scale(var(--press-scale-block));
+  }
+  .btn,
+  .seg-item,
+  .icon-btn,
+  .disc-btn,
+  .fresh,
+  .opt,
+  .back,
+  .dexf-row,
+  .is-dest {
+    transition:
+      transform var(--d-press) var(--ease-out),
+      color var(--d-hover) ease,
+      background-color var(--d-hover) ease;
+  }
+
+  /* Disclosure chevron: turns 180° over 200 ms; a keyboard toggle is instant. */
+  .disc-btn .chev {
+    transition: transform var(--d-disc) var(--ease-out);
+  }
+  .disc-btn[data-instant] .chev {
+    transition: none;
+  }
+
+  /* Segmented thumb: clip-path over 200 ms, ease-in-out; keyboard moves are instant. */
+  .seg-thumb i {
+    transition: clip-path var(--d-indicator) var(--ease-in-out);
+  }
+  .seg[data-instant] .seg-thumb i {
+    transition: none;
+  }
+
+  /* Number change: only the changed characters settle in from 0.32em. */
+  .nt-ch.is-in {
+    animation: nt-in var(--d-disc) var(--ease-out) both;
+  }
+
+  /* Route change by pointer: <main> fades out in 100 ms while the new view fades in over 180 ms,
+     both from the same instant; the chrome and the root never animate. The group takes the new
+     view's box at once, so only the two opacities animate (never its width, height or position). */
+  ::view-transition-old(main) {
+    animation: vt-out var(--d-route-out) var(--ease-out) both;
+  }
+  ::view-transition-new(main) {
+    animation: vt-in var(--d-route-in) var(--ease-out) both;
+  }
+  ::view-transition-group(main) {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-ch.is-in {
+    animation: fade-in var(--d-disc) ease both;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat every transition rule (M9) */
+    animation: none !important;
+  }
+  .btn,
+  .seg-item,
+  .icon-btn,
+  .disc-btn,
+  .fresh,
+  .opt,
+  .back,
+  .dexf-row {
+    transition:
+      color var(--d-hover) ease,
+      background-color var(--d-hover) ease;
+  }
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Hover (fine pointers): colour, background and underline thickness over 160 ms, `ease`. Row hover
+   layers come in at 0 ms and leave over 150 ms; a destination block fades in its shadow layer. */
+.nav a,
+.plink,
+.tlink,
+.quiet-link,
+.ulink,
+.foot-links a,
+.sort-btn {
+  transition:
+    color var(--d-hover) ease,
+    text-decoration-color var(--d-hover) ease,
+    text-decoration-thickness var(--d-hover) ease;
+}
+.sort-btn svg {
+  transition: opacity var(--d-hover) ease;
+}
+.rl-row::before,
+.ptable .row-link::before {
+  transition: opacity 150ms ease;
+}
+.is-dest::after {
+  transition: opacity var(--d-hover) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .nav a:hover,
+  .back:hover,
+  .seg-item:hover {
+    color: var(--text-1);
+  }
+  :is(.seg.is-band, .band .seg) .seg-item:not([aria-checked="true"]):hover {
+    color: var(--on-band);
+  }
+  .fresh:hover {
+    background: var(--surface-2);
+    color: var(--text-1);
+  }
+  .plink:hover,
+  .tlink:hover {
+    text-decoration-color: currentColor;
+  }
+  .ulink:hover,
+  .quiet-link:hover,
+  .is-dest:hover .ulink {
+    text-decoration-thickness: 3px;
+  }
+  .foot-links a:hover {
+    text-decoration: underline;
+  }
+  .btn.on-band:hover {
+    background: var(--g10);
+  }
+  .btn.ghost:hover,
+  .icon-btn:hover {
+    box-shadow: inset 0 0 0 1.5px var(--text-1);
+  }
+  .btn.on-band-ghost:hover,
+  .band .btn.ghost:hover,
+  .band .icon-btn:hover {
+    box-shadow: inset 0 0 0 1.5px #ffffff;
+  }
+  .dexf-row:not([aria-checked="true"]):hover {
+    background: rgb(255 255 255 / 0.1);
+  }
+  .opt:hover {
+    background: var(--surface-2);
+  }
+  .is-dest:hover::after {
+    opacity: 1;
+  }
+  .rl-row:hover::before,
+  .ptable tbody tr:hover .row-link::before {
+    opacity: 1;
+    transition-duration: 0ms;
+  }
+  th:not([aria-sort]) .sort-btn:hover svg {
+    opacity: 0.6;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nt-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.32em);
+  }
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Theme switch: nothing animates while the scheme flips (two frames, Layout.tsx). */
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: nothing may animate while the scheme flips (C8) */
+  transition: none !important;
+  /* biome-ignore lint/complexity/noImportantStyles: nothing may animate while the scheme flips (C8) */
+  animation: none !important;
+}
+
+/* Forced colours (A10): glyphs and chips get a ring around their kept fills. */
+@media (forced-colors: active) {
+  .grade,
+  .status-chip {
+    outline: 1px solid CanvasText;
+  }
+}

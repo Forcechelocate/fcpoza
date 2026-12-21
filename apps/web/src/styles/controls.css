@@ -1,0 +1,359 @@
+/* 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh */
+/* Controls (docs/design/visual-v4.md §5.3, §5.4): buttons, icon buttons, the back link,
+   disclosure triggers, the segmented control (and its band variant), search, checkboxes and the
+   DEX filter. Press, hover and thumb motion live in motion.css (no-motion first). */
+
+/* ---------- Buttons: 48 high (40 small), radius 12, 15 px / 750 ---------- */
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--r-ctl);
+  font-size: var(--t-data);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+}
+.btn.is-sm {
+  height: 40px;
+  padding: 0 14px;
+  font-size: var(--t-ui);
+}
+/* Primary: at most one filled button per view (P11). */
+.btn.primary {
+  background: var(--blue);
+  color: #ffffff;
+}
+/* On the band: a white button with Blue text and a navy shadow. */
+.btn.on-band {
+  background: #ffffff;
+  color: var(--blue);
+  box-shadow: 0 10px 24px -10px rgb(10 11 13 / 0.55);
+}
+.btn.ghost {
+  color: var(--text-1);
+  box-shadow: inset 0 0 0 1.5px var(--ctl-edge);
+}
+.btn.on-band-ghost,
+.band .btn.ghost {
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+}
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.btn.is-loading {
+  cursor: progress;
+}
+.btn .spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  flex: none;
+}
+/* Icon button: 36 × 36 (44 on touch), radius 10, a 1.5 px outline. */
+.icon-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-code);
+  color: var(--text-1);
+  box-shadow: inset 0 0 0 1.5px var(--ctl-edge);
+  flex: none;
+}
+.icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.band .icon-btn {
+  color: #ffffff;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55);
+}
+@media (pointer: coarse) {
+  .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* The icon-only copy button rides a text line without growing it. */
+.copy-icon {
+  margin-block: -8px;
+}
+
+/* ---------- Back link: a 16 px chevron and the list name, 14 px / 700, 32 px high ---------- */
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  min-height: 32px;
+  margin-left: -4px;
+  padding-right: 6px;
+  border-radius: 6px;
+  font-size: var(--t-ui);
+  font-weight: 700;
+  color: var(--text-2);
+}
+.back svg {
+  width: 16px;
+  height: 16px;
+}
+@media (pointer: coarse) {
+  .back {
+    min-height: 44px;
+  }
+}
+
+/* ---------- Disclosure trigger and panel ---------- */
+/* 15 px / 700 and a 16 px chevron 8 px after the last word; at least 40 px (44 on touch). */
+.disc-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 40px;
+  padding: 0 2px;
+  color: var(--text-1);
+  font-size: var(--t-data);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+.band .disc-btn {
+  color: var(--on-band);
+}
+.disc-label {
+  text-wrap: pretty;
+}
+.disc-tail {
+  white-space: nowrap;
+}
+.disc-btn .chev {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: 8px;
+  vertical-align: -3px;
+}
+.disc-btn[aria-expanded="true"] .chev {
+  transform: rotate(180deg);
+}
+/* A shorter phone label below 840 px; one- and two-word labels never break. */
+.disc-label.is-short {
+  display: none;
+  text-wrap: balance;
+}
+@media (max-width: 52.49em) {
+  .disc-label.is-long {
+    display: none;
+  }
+  .disc-label.is-short {
+    display: inline;
+  }
+}
+@media (pointer: coarse) {
+  .disc-btn {
+    min-height: 44px;
+  }
+}
+.disc-panel[hidden] {
+  display: none;
+}
+.disc-inner {
+  padding-top: var(--s4);
+}
+/* Phone-only disclosures (About and Mandate lists): always open from 840 px. */
+@media (min-width: 52.5em) {
+  .ph-disc > .disc-btn {
+    display: none;
+  }
+  .ph-disc > .disc-panel[hidden] {
+    display: block;
+  }
+  .ph-disc > .disc-panel > .disc-inner {
+    padding-top: 0;
+  }
+}
+
+/* ---------- Segmented control: a 3 px-padded track, 34 px items (44 on touch) ---------- */
+.seg {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: var(--r-ctl);
+  background: var(--surface-2);
+}
+.seg-item {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-item);
+  font-size: var(--t-ui);
+  font-weight: 700;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.seg-item[aria-checked="true"] {
+  color: var(--text-1);
+}
+.seg-item:focus-visible {
+  outline-offset: 0;
+}
+.seg.is-full {
+  display: flex;
+  width: 100%;
+}
+.seg.is-full .seg-item {
+  flex: 1;
+  justify-content: center;
+}
+/* The thumb is one layer clipped to the selected item, so both edges travel and the 9 px radius
+   never distorts; its edge and shadow are a filter drawn after the clip. */
+.seg-thumb {
+  position: absolute;
+  inset: 3px;
+  z-index: 0;
+  pointer-events: none;
+  filter: var(--thumb-edge);
+}
+.seg-thumb i {
+  position: absolute;
+  inset: 0;
+  background: var(--canvas);
+  clip-path: inset(0 var(--r, 100%) 0 var(--l, 0) round 9px);
+}
+/* On the band: a white 14 % track, white items, Blue text on a white thumb. */
+:is(.seg.is-band, .band .seg) {
+  background: rgb(255 255 255 / 0.14);
+}
+:is(.seg.is-band, .band .seg) .seg-item {
+  color: var(--on-band);
+}
+:is(.seg.is-band, .band .seg) .seg-item[aria-checked="true"] {
+  color: var(--blue);
+}
+:is(.seg.is-band, .band .seg) .seg-thumb {
+  filter: drop-shadow(0 6px 8px rgb(10 11 13 / 0.35));
+}
+:is(.seg.is-band, .band .seg) .seg-thumb i {
+  background: #ffffff;
+}
+@media (pointer: coarse) {
+  .seg-item {
+    height: 44px;
+  }
+}
+
+/* ---------- Checkbox ---------- */
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 32px;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--text-1);
+  cursor: pointer;
+}
+.check input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--ctl-edge);
+  background: var(--canvas);
+  flex: none;
+  cursor: pointer;
+}
+.check input:checked {
+  background: var(--text-1);
+  box-shadow: none;
+}
+.check input:checked::after {
+  content: "";
+  width: 8px;
+  height: 4px;
+  border: solid var(--canvas);
+  border-width: 0 0 2px 2px;
+  transform: translateY(-1px) rotate(-45deg);
+}
+@media (pointer: coarse) {
+  .check {
+    min-height: 44px;
+  }
+}
+/* The Columns popover's checkboxes: one column of rows at the data size. */
+.cols-list {
+  display: grid;
+  gap: 2px;
+}
+.cols-list .check {
+  gap: var(--s3);
+  font-size: var(--t-data);
+}
+
+/* ---------- Search: a white 48 px field on the band, a 16 px icon at left 16 ---------- */
+.search {
+  position: relative;
+  width: 380px;
+  max-width: 100%;
+}
+.search input {
+  width: 100%;
+  height: 48px;
+  padding: 0 16px 0 44px;
+  border: 0;
+  border-radius: var(--r-ctl);
+  background: #ffffff;
+  color: var(--g100);
+  font-size: var(--t-body);
+  font-weight: 500;
+  box-shadow:
+    inset 0 0 0 1.5px var(--ctl-edge),
+    0 10px 24px -12px rgb(10 11 13 / 0.6);
+}
+.band .search input {
+  box-shadow: 0 10px 24px -12px rgb(10 11 13 / 0.6);
+}
+.search input::placeholder {
+  color: var(--g60);
+}
+.search input:focus-visible {
+  outline: 3px solid var(--focus-band);
+  outline-offset: 2px;
+}
+.search svg {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--g60);
+  pointer-events: none;
+}
+@media (max-width: 52.49em) {
+  .search {
+    width: 100%;
+    flex: 1 1 100%;
+  }
+}

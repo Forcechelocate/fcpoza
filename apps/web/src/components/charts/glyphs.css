@@ -1,0 +1,386 @@
+/* Compact charts (CH8, docs/design/visual-v4.md §5.6, §5.8, §5.9.7, §5.9.8): the uptime strip,
+   cost to trade, the weighted health bar, the share bar, the turnover glyph, the bullet graph and
+   the row depth glyph. Hard geometry: bars, stems and tracks have no radius. */
+
+.strip-wrap,
+.lolli,
+.wbar-wrap,
+.share-wrap {
+  min-width: 0;
+}
+
+/* ---------- Uptime strip: 40 px cells, radius 6, 6 px gaps ---------- */
+.strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  height: 40px;
+}
+.strip i {
+  border-radius: 6px;
+}
+.strip.is-dense i {
+  border-radius: 1px;
+}
+.strip i.ok {
+  background: var(--text-1);
+}
+.strip i.br {
+  background: var(--bad);
+}
+.strip i.na {
+  box-shadow: inset 0 0 0 2px var(--line-2);
+}
+.strip.is-dense i.na {
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.strip-wrap.is-row .strip {
+  height: 12px;
+}
+.strip-wrap.is-row .strip i {
+  border-radius: 2px;
+}
+.strip-x {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin-top: 8px;
+  font-size: var(--t-caption);
+  line-height: 1.35;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+.strip-x > span {
+  text-align: center;
+  white-space: nowrap;
+}
+.strip-x.is-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* ---------- Cost to trade: lollipops from 0 on one bps axis ---------- */
+.dots {
+  display: grid;
+}
+.dot-r {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  min-height: 40px;
+}
+.dot-r .k {
+  font-size: var(--t-caption);
+  font-weight: 500;
+  color: var(--text-2);
+}
+.dot-t {
+  --x: 0;
+  position: relative;
+  height: 40px;
+  margin-right: 112px;
+}
+.dot-t::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--line);
+}
+.dot-s {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: calc(var(--x) * 100%);
+  height: 4px;
+  margin-top: -2px;
+  background: var(--text-1);
+  transform-origin: 0 50%;
+}
+.dot-d {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--x) * 100%);
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 4px;
+  background: var(--text-1);
+}
+.dot-d.ring {
+  border-radius: 50%;
+  background: var(--canvas);
+  box-shadow: inset 0 0 0 2px var(--text-2);
+}
+.dot-t b {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--x) * 100% + 16px);
+  translate: 0 -50%;
+  font-size: var(--t-body);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.dot-ax .dot-t {
+  height: 20px;
+}
+.dot-ax .dot-t::before {
+  display: none;
+}
+.dot-ax .tk {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) * 100%);
+  translate: -50% 0;
+  font-size: var(--t-caption);
+  line-height: 1.35;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+
+/* ---------- Weighted health bar: 35 : 25 : 20 : 20, 4 px gaps, 16 px ---------- */
+.wbar {
+  display: flex;
+  gap: 4px;
+  height: 16px;
+}
+.wbar .wseg {
+  position: relative;
+  flex-basis: 0;
+  height: 100%;
+  background: var(--surface-2);
+}
+.wbar .wfill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--f) * 100%);
+  background: var(--text-1);
+  transform-origin: 0 50%;
+}
+.wbar.mini {
+  width: 80px;
+  height: 4px;
+  gap: 2px;
+}
+.wbar-l {
+  display: flex;
+  gap: 4px;
+  margin-top: 10px;
+}
+.wbar-l .wlab {
+  display: grid;
+  flex-basis: 0;
+  min-width: 0;
+  align-content: start;
+}
+.wbar-l b {
+  font-size: var(--t-wbar-name);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.wbar-l .cap {
+  font-size: var(--t-caption);
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.wbar-l .weak b {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.wbar-wrap {
+  --t-wbar-name: 0.875rem; /* the component names, 14 px */
+}
+@media (max-width: 37.49em) {
+  .wbar-l {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+  }
+}
+
+/* ---------- Share bar: 32 px, the measured part in ink, the rest hatched ---------- */
+.share {
+  display: flex;
+  gap: 3px;
+  height: 32px;
+}
+.share .sh {
+  height: 100%;
+  flex: 0 0 auto;
+}
+.share .s1 {
+  background: var(--text-1);
+  transform-origin: 0 50%;
+}
+.share .s2 {
+  background: var(--text-2);
+}
+.share .s3 {
+  flex: 1 1 0;
+  background: repeating-linear-gradient(135deg, var(--line-2) 0 2px, transparent 2px 7px);
+}
+.hatch.is-rest {
+  color: var(--line-2);
+}
+
+/* ---------- Turnover glyph: 72 × 10 with the 3× tick ---------- */
+.gbar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.tmeter {
+  --v: 0;
+  --t: 0;
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 10px;
+  background: var(--surface-2);
+  /* The track's own edge, so a short bar reads against the full 72 px scale. */
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.tmeter .m-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--v) * 100%);
+  background: var(--text-1);
+  transform-origin: 0 50%;
+}
+.tmeter .m-tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: calc(var(--t) * 100%);
+  z-index: 1;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--text-2);
+}
+.gbar.quiet .m-fill {
+  background: var(--text-2);
+}
+/* Wide enough for "100", so a score of 100 and one of 99 end their bars at the same x. */
+.gbar .num {
+  min-width: 3ch;
+  text-align: right;
+  font-size: var(--t-data);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Bullet graph: 10 px, a 3 × 20 target tick ---------- */
+.bullet {
+  --v: 0;
+  --t: 0;
+  position: relative;
+  display: block;
+  width: 96px;
+  height: 10px;
+  background: var(--surface-2);
+}
+.bullet .b-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--v) * 100%);
+  background: var(--text-1);
+  transform-origin: 0 50%;
+}
+.bullet .b-tick {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  left: calc(var(--t) * 100%);
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--text-1);
+}
+.bullet.wide {
+  width: 100%;
+  max-width: 240px;
+}
+.ink .bullet {
+  background: var(--g80);
+}
+.ink .bullet .b-fill,
+.ink .bullet .b-tick {
+  background: var(--on-ink);
+}
+
+/* ---------- Row depth glyph: 84 × 20, a 2 px spine, 12 px bars ---------- */
+.glyph {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 84px;
+  height: 20px;
+  vertical-align: middle;
+}
+.glyph::before {
+  content: "";
+  position: absolute;
+  left: 41px;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--text-1);
+}
+.glyph .s,
+.glyph .b {
+  position: absolute;
+  top: 4px;
+  height: 12px;
+}
+.glyph .s {
+  right: 43px;
+  background: var(--sell);
+  transform-origin: 100% 50%;
+}
+.glyph .b {
+  left: 43px;
+  background: var(--buy);
+  box-shadow: inset 0 0 0 1px var(--buy-edge);
+  transform-origin: 0 50%;
+}
+
+@media (forced-colors: active) {
+  .strip i,
+  .dot-s,
+  .dot-d,
+  .wbar .wfill,
+  .share .sh,
+  .tmeter .m-fill,
+  .bullet .b-fill,
+  .bullet .b-tick,
+  .glyph .s,
+  .glyph .b {
+    forced-color-adjust: none;
+  }
+}
+
+/* ---------- Home's biggest gap: the day's volume hatched inside its outline (home.css) ---------- */
+.hf-box .nest-vol {
+  position: absolute;
+  left: 2px;
+  bottom: 2px;
+  width: calc(var(--out) - 4px);
+  height: calc(var(--out) - 4px);
+  border-radius: 8px;
+  background: repeating-linear-gradient(135deg, var(--line-2) 0 1.5px, transparent 1.5px 5px);
+}
+/* A 2 px ring in the block colour sets the depth square off the outline corner, in both themes. */
+.hf-box .nest-depth {
+  box-shadow: 0 0 0 2px var(--surface);
+}

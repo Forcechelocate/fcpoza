@@ -1,0 +1,299 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* Methodology (docs/design/visual-v4.md §6.9, ia-v3 §4.8). The title section and the band come
+   from styles/; here: the metric blocks over the band, the conventions, the sticky outline, the
+   prose sections (16 px at 66ch under 1 px rules, the lowercase heading with "Show formula" at its
+   right), the figures and their captions. Rhythm: metric blocks 48 to the conventions, 32 to the
+   sections; sections 48 top and bottom (32 on phones); figures 32 under the prose, captions 12
+   under the figure. Classes are page-prefixed `doc-`. */
+
+/* ---------- The metric blocks: three over the band, the rest on the canvas ---------- */
+.doc-index .grid > li {
+  display: flex;
+}
+.doc-metric {
+  display: grid;
+  align-content: start;
+  gap: var(--s3);
+  width: 100%;
+}
+.doc-metric .take {
+  max-width: 44ch;
+}
+.doc-metric .h2:focus-visible {
+  outline: none;
+}
+
+/* ---------- Conventions and the outline ---------- */
+.doc-rest {
+  margin-top: var(--s7);
+}
+.doc-conv {
+  color: var(--text-2);
+}
+.doc-toc-disc {
+  margin-top: var(--s5);
+}
+.doc-toc-disc .disc-inner {
+  padding-top: var(--s2);
+}
+.doc-body {
+  margin-top: var(--s6);
+}
+.doc-body.is-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  column-gap: var(--s7);
+}
+.doc-secs {
+  min-width: 0;
+}
+.doc-toc {
+  position: sticky;
+  top: calc(var(--chrome-h) + var(--s5));
+  align-self: start;
+  margin-top: var(--s7);
+}
+.doc-toc-h {
+  margin-bottom: var(--s3);
+}
+/* The outline: a 1 px rail with a 4 px --nav-ind bar on the current section. */
+.doc-outline {
+  border-left: 1px solid var(--line);
+}
+.doc-outline a {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin-left: -1px;
+  padding: 6px 0 6px var(--s4);
+  border-left: 4px solid transparent;
+  color: var(--text-2);
+  font-size: var(--t-data);
+  font-weight: 650;
+  line-height: 1.4;
+  transition: color var(--d-hover) ease;
+}
+.doc-outline a[aria-current] {
+  color: var(--text-1);
+  border-left-color: var(--nav-ind);
+}
+.doc-outline a:focus-visible {
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .doc-outline a {
+    min-height: 44px;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .doc-outline a:hover {
+    color: var(--text-1);
+  }
+}
+
+/* ---------- Sections: heading with Show formula, prose, figure, formula ---------- */
+.doc-sec {
+  display: grid;
+  grid-template-columns: minmax(0, 66ch);
+  padding-block: var(--s7);
+  border-top: 1px solid var(--line);
+}
+.doc-sec:first-child {
+  border-top: 2px solid var(--text-1);
+}
+.doc-sec-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--s4);
+  align-items: baseline;
+}
+/* The trigger keeps one line and bleeds 8 px right; on a wrapped h2 it sits on the first line. */
+.doc-sec-head .disc-btn {
+  align-self: first baseline;
+  margin-right: -8px;
+}
+.doc-sec-head .disc-label {
+  white-space: nowrap;
+}
+/* The heading is a jump target, not a control: focus lands on it without a ring. */
+.doc-sec .h2:focus-visible {
+  outline: none;
+}
+.doc-prose {
+  margin-top: var(--s4);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  color: var(--text-1);
+}
+.doc-prose p + p {
+  margin-top: var(--s4);
+}
+.doc-formula {
+  max-width: 100%;
+  margin-top: var(--s5);
+}
+
+/* ---------- Figures ---------- */
+.doc-fig {
+  margin-top: var(--s6);
+  min-width: 0;
+}
+.doc-plot {
+  min-width: 0;
+}
+.doc-legend {
+  margin: 0 0 var(--s3);
+}
+.doc-cap {
+  margin-top: var(--s3);
+  max-width: 60ch;
+  text-wrap: pretty;
+  font-size: var(--t-small);
+  line-height: 1.4;
+  color: var(--text-2);
+}
+/* The depth schematic draws like the Pool curve (§5.9.3): flat side areas on the canvas, the buy
+   area with its 1 px ink edge in light, and 12 px points ringed in their side's colour. */
+.doc-area {
+  stroke: none;
+}
+.doc-area.sell {
+  fill: var(--sell);
+}
+.doc-area.buy {
+  fill: var(--buy);
+  stroke: var(--buy-edge);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+}
+.doc-pt {
+  fill: var(--canvas);
+  stroke-width: 3px;
+}
+.doc-pt.sell {
+  stroke: var(--sell);
+}
+.doc-pt.buy {
+  stroke: var(--buy);
+}
+.doc-pt-edge {
+  fill: none;
+  stroke: var(--buy-edge);
+  stroke-width: 1px;
+}
+.doc-ring {
+  fill: var(--canvas);
+  stroke: var(--text-1);
+  stroke-width: 2.5px;
+}
+
+/* Health: the grade bands with their shapes on the 0–100 total. */
+.doc-gb-row {
+  display: grid;
+  column-gap: 2px;
+}
+.doc-gb {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+}
+.doc-gb-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  background: var(--line-2);
+}
+
+/* Tick labels on a percentage axis: centred, the ends kept inside. */
+.doc-axis {
+  position: relative;
+  height: 16px;
+  font-size: var(--t-caption);
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+.doc-grades .doc-axis {
+  margin-top: 6px;
+}
+.doc-tick {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at, 0) * 100%);
+  translate: -50% 0;
+  white-space: nowrap;
+}
+.doc-tick.is-start {
+  translate: none;
+}
+.doc-tick.is-end {
+  translate: -100% 0;
+}
+.doc-tick.is-gap {
+  color: var(--text-1);
+  font-weight: 650;
+}
+
+/* Gaps: turnover over the gap score on one log scale; under 3× is drawn quiet. */
+.doc-gap {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--s4);
+  row-gap: 6px;
+}
+.doc-gap > :nth-child(3) {
+  grid-column: 2;
+}
+.doc-gap-k {
+  font-size: var(--t-small);
+  line-height: 16px;
+  color: var(--text-2);
+}
+.doc-gap-track {
+  position: relative;
+  height: 10px;
+}
+.doc-gap-quiet,
+.doc-gap-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.doc-gap-quiet {
+  left: 0;
+  width: calc(var(--gap) * 100% - 1px);
+  background: var(--surface-2);
+}
+.doc-gap-fill {
+  left: calc(var(--gap) * 100% + 1px);
+  right: 0;
+  background: var(--text-1);
+}
+.doc-gap-tick {
+  position: absolute;
+  top: -5px;
+  left: calc(var(--gap) * 100%);
+  width: 2px;
+  height: 20px;
+  margin-left: -1px;
+  background: var(--text-1);
+}
+
+@media (max-width: 52.49em) {
+  .doc-rest {
+    margin-top: var(--s6);
+  }
+  .doc-sec {
+    padding-block: var(--s6);
+  }
+}
+@media (forced-colors: active) {
+  .doc-gb-bar,
+  .doc-gap-quiet,
+  .doc-gap-fill,
+  .doc-gap-tick {
+    forced-color-adjust: none;
+  }
+}

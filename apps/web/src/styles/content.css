@@ -1,0 +1,299 @@
+/* 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh */
+/* Content (docs/design/visual-v4.md §3.5, §5.2, §5.6): the band and its ground, blocks (over the
+   band, ink, panel, single destination), the 12-column grid, the title section and facts. */
+
+/* ---------- The band: full bleed, flat Base Blue, text white ---------- */
+.band {
+  position: relative;
+  isolation: isolate;
+  color: var(--on-band);
+  padding-block: var(--s6) calc(var(--overlap) + var(--s5));
+}
+/* The ground is its own layer, so the first view can clip it without moving content. */
+.band-ground {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--band);
+}
+.band.is-hero {
+  padding-top: var(--s5);
+}
+/* A band with no block stacked over its lower edge. */
+.band.is-closed {
+  padding-bottom: var(--s6);
+}
+@media (max-width: 52.49em) {
+  .band {
+    padding-top: var(--s5);
+  }
+}
+.band .lead,
+.band .answer {
+  color: var(--on-band);
+}
+
+/* Blocks stack over the band's lower edge by the overlap (48, 64, 72 px). */
+.overlap {
+  position: relative;
+  z-index: 2;
+  margin-top: calc(-1 * var(--overlap));
+}
+
+/* ---------- Blocks: the rounded square ---------- */
+.blk {
+  position: relative;
+  display: block;
+  background: var(--surface);
+  color: var(--text-1);
+  border-radius: var(--r-unit);
+  padding: var(--s5);
+  box-shadow: var(--edge), var(--sh-1), var(--hl);
+}
+@media (min-width: 37.5em) {
+  .blk {
+    padding: var(--s6);
+  }
+}
+.blk--over {
+  box-shadow: var(--edge), var(--sh-band), var(--hl);
+}
+/* A focusable block over the band straddles the band and the canvas: its ring sits inside its
+   edge, on the block's own surface, so no stretch of it is lost against the band (A4). */
+.blk--over:focus-visible {
+  outline-offset: -5px;
+}
+/* A sheet of rows (the table sheet, the sections sheet): no padding, clipped to its radius. */
+.blk--flush {
+  padding: 0;
+  overflow: clip;
+}
+.blk--panel {
+  background: var(--panel);
+  box-shadow: var(--panel-edge);
+}
+/* The ink block: Gray 100 in both themes, with a Gray 80 edge in dark; never inverted. */
+.ink {
+  background: var(--ink);
+  color: var(--on-ink);
+  box-shadow:
+    0 0 0 1px var(--ink-edge),
+    var(--sh-band),
+    var(--hl-ink);
+}
+/* A single destination: the whole block is one link; hover fades in a plane-2 shadow layer and
+   thickens its link underline. Nothing moves on hover. */
+.is-dest::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--sh-2);
+  opacity: 0;
+  pointer-events: none;
+}
+.blk-head {
+  display: grid;
+  gap: var(--s2);
+  margin-bottom: var(--s5);
+}
+.blk-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  margin-top: var(--s5);
+}
+
+/* ---------- Grid: 12 columns from 840 px; blocks span 3, 4, 5, 6, 7, 8 or 12 ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+}
+@media (min-width: 52.5em) {
+  .grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--s5);
+  }
+  .c3 {
+    grid-column: span 3;
+  }
+  .c4 {
+    grid-column: span 4;
+  }
+  .c5 {
+    grid-column: span 5;
+  }
+  .c6 {
+    grid-column: span 6;
+  }
+  .c7 {
+    grid-column: span 7;
+  }
+  .c8 {
+    grid-column: span 8;
+  }
+  .c12 {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---------- Title section: 32 above, 24 below; eyebrow, title and answer ---------- */
+.ttl,
+.page {
+  padding-top: var(--s6);
+}
+.ttl {
+  padding-bottom: var(--s5);
+}
+.ttl-grid {
+  display: grid;
+  gap: var(--s4);
+  align-items: end;
+  margin-top: var(--s3);
+}
+@media (min-width: 64em) {
+  .ttl-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    column-gap: var(--s7);
+  }
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 28px;
+  margin-top: var(--s5);
+}
+@media (pointer: coarse) {
+  .actions .plink,
+  .actions .ulink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* ---------- Facts: value first, label second; the label carries its comparison ---------- */
+.facts {
+  display: grid;
+  gap: var(--s5);
+}
+.fact {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-width: 0;
+}
+.fact .fact-eb {
+  order: 0;
+}
+.fact dd {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: var(--t-kpi);
+  font-weight: 820;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+}
+/* The label is prose: it wraps without leaving one word or number alone on its last line. */
+.fact dt:not(.fact-eb) {
+  order: 2;
+  max-width: 30ch;
+  font-size: var(--t-data);
+  line-height: 1.4;
+  color: var(--text-2);
+  text-wrap: pretty;
+}
+.ink .fact dt:not(.fact-eb) {
+  color: var(--on-ink-2);
+}
+.fact dd .fv-words {
+  font-size: var(--t-h2);
+  letter-spacing: -0.04em;
+  white-space: normal;
+}
+.fact .fv {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.fact dd.has-bullet {
+  display: grid;
+  gap: var(--s2);
+  justify-items: start;
+}
+.fact .bullet {
+  width: 100%;
+  max-width: 240px;
+}
+/* The gap callout under the facts row, below a Gray 80 rule. */
+.facts-note {
+  margin-top: var(--s5);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--g80);
+  font-weight: 650;
+}
+@media (min-width: 37.5em) {
+  .facts.is-grid,
+  .facts.is-stack {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s6);
+  }
+}
+@media (min-width: 64em) {
+  .facts.is-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .facts.is-stack {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* 1 px dividers between the columns of the facts row. */
+  :is(.facts.is-grid, .facts.is-stack) > .fact + .fact::before {
+    content: "";
+    position: absolute;
+    left: calc(-1 * var(--s6) / 2);
+    top: 4px;
+    bottom: 4px;
+    width: 1px;
+    background: var(--line);
+  }
+  .ink :is(.facts.is-grid, .facts.is-stack) > .fact + .fact::before {
+    background: var(--g80);
+  }
+}
+@media (max-width: 37.49em) {
+  /* Pool: 2 × 2 at 28 px values. */
+  .facts.is-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s5) var(--s4);
+  }
+  .facts.is-grid .fact dd {
+    font-size: var(--t-mark-lg);
+    gap: 8px;
+  }
+  .facts.is-grid .fact dt:not(.fact-eb) {
+    font-size: var(--t-small);
+  }
+}
+@media (max-width: 52.49em) {
+  /* Home on phones: the facts become rows of one ink block, split by Gray 80 rules. */
+  .facts.is-rows {
+    gap: 0;
+  }
+  .facts.is-rows .fact {
+    gap: 4px;
+    padding-block: var(--s4);
+  }
+  .facts.is-rows .fact + .fact {
+    border-top: 1px solid var(--g80);
+  }
+  .facts.is-rows .fact dd {
+    font-size: var(--t-kpi);
+  }
+}

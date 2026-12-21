@@ -1,0 +1,224 @@
+/* Pool (docs/design/visual-v4.md §6.4): the title section, the band with the depth curve, the facts
+   row over the band, the sections sheet and the about panel. Page-local classes carry the `pool-`
+   prefix; the band, blocks, facts, sections and charts come from styles/ and components/.
+   Rhythm: back link, 8 to the eyebrow, 12 to the title, 12 to the price line, 24 to the band; the
+   facts row overlaps the band; 24 to the sheet, 24 to the panel. */
+
+/* ---------- Title section ---------- */
+.pool-eb {
+  margin-top: var(--s2);
+}
+.pool-ttl-main {
+  min-width: 0;
+}
+.pool-title {
+  overflow-wrap: anywhere;
+}
+/* Each symbol links to its token page: no rule at rest, a heavy one on hover. */
+.pool-tok {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 0.06em;
+  text-underline-offset: 0.1em;
+  transition: text-decoration-color var(--d-hover) ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pool-tok:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.pool-tok:focus-visible {
+  border-radius: 8px;
+}
+.pool-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  margin-top: var(--s3);
+  font-size: var(--t-pair);
+  font-weight: 650;
+  line-height: 1.3;
+}
+/* No price and no swap: no line. */
+.pool-line:empty {
+  display: none;
+}
+/* Hidden copies in one grid cell size the price (both directions) and its toggle (the other
+   direction's words): the line is as wide either way, so a flip changes neither its wrap nor the
+   toggle's place, and the band below holds still. The shown price lies over its copies, out of
+   the flow, so its settling characters size nothing. */
+.pool-hold {
+  position: relative;
+  display: inline-grid;
+  white-space: nowrap;
+  text-align: left;
+}
+.pool-hold > * {
+  grid-area: 1 / 1;
+}
+.pool-hold > .is-ghost {
+  visibility: hidden;
+}
+.pool-hold > .pool-price {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+/* The price's unit toggle: words in the second tier, a prose link's underline, nothing that looks
+   like a button beside the price (a 44 px hit area on touch). */
+.pool-flip {
+  font-size: var(--t-small);
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--text-2);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pool-flip:hover {
+    color: var(--text-1);
+  }
+}
+/* "Swap": the page's one filled button in the first view (P11), the 40 px size so the price leads,
+   spaced by the line's gap alone so that, wrapped onto its own line, it starts where the price
+   does. On touch it is 44 px high, as every control there is. */
+@media (pointer: coarse) {
+  .pool-line .btn.pool-swap {
+    height: 44px;
+  }
+}
+.pool-error {
+  margin-top: var(--s5);
+}
+
+/* ---------- The band ---------- */
+.pool-band-empty {
+  margin-top: var(--s4);
+}
+
+/* ---------- Facts row over the band, then the sheet and the about panel ---------- */
+.pool-facts .facts-note .ulink {
+  white-space: nowrap;
+}
+/* Under the spread fact's percent: the dollars and bps it comes to, in the label's tier. */
+.pool-facts .fv-sub {
+  display: block;
+  margin-top: var(--s2);
+  font-size: var(--t-small);
+  font-weight: 650;
+  letter-spacing: 0;
+  line-height: 1.35;
+  white-space: normal;
+  color: var(--on-ink-2);
+}
+/* The cost Details table's spread cell: the percent over the dollars and bps it comes to. No
+   figure ever breaks; on a phone the dollars and the bps take a line each, so the four columns fit
+   the screen at 390 px. */
+.pool-cost-pct {
+  display: block;
+  white-space: nowrap;
+}
+.pool-cost-sub {
+  display: block;
+  font-size: var(--t-small);
+  line-height: 1.3;
+  color: var(--text-2);
+}
+.pool-cost-sub > span {
+  white-space: nowrap;
+}
+.pool-rest {
+  margin-top: var(--s5);
+}
+.pool-ts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+}
+.pool-ts-cap {
+  max-width: 70ch;
+}
+
+/* Trade in this pool: three short facts and "Swap in this pool" at rest; the loading line keeps
+   the resting height while the panel loads (an inline min-height from TradeSection.tsx). */
+.pool-trade {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+}
+.pool-trade-facts {
+  display: grid;
+  gap: var(--s2);
+  max-width: 60ch;
+  color: var(--text-2);
+}
+.pool-trade-facts b {
+  font-weight: 700;
+  color: var(--text-1);
+}
+
+/* Mandates on this pool: the rows say it; on phones the finding would repeat their status words. */
+@media (max-width: 52.49em) {
+  .pool-sec-mm .takeaway {
+    display: none;
+  }
+}
+
+/* ---------- Loading (ST1): the final sizes ---------- */
+.pool-skel-text {
+  display: grid;
+}
+.pool-skel-line {
+  display: block;
+  height: 1lh;
+  padding-block: 0.14em;
+}
+.pool-skel-band {
+  gap: 0;
+}
+.pool-skel-legend {
+  display: flex;
+  justify-content: space-between;
+  height: 18px;
+  align-items: center;
+}
+.pool-skel-read {
+  margin-top: var(--s4);
+}
+.pool-skel-curve {
+  margin-top: var(--s4);
+}
+.pool-skel-foot {
+  margin-block: 24px 12px;
+}
+.pool-skel-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s5) var(--s4);
+}
+.pool-skel-facts > span {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+.pool-skel-facts .skel {
+  background: var(--g80);
+}
+@media (min-width: 64em) {
+  .pool-skel-facts {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s6);
+  }
+}
+
+/* A stock pool's eligibility line, under its tokenized stock facts. */
+.pool-elig {
+  max-width: 64ch;
+}
+/* A note under a value in a definition list: the valuation-convention label. */
+.about-note {
+  flex-basis: 100%;
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--text-2);
+}

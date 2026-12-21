@@ -1,0 +1,188 @@
+/* free signals: https://194-242-56-10.sslip.io/m/gh */
+/* Depth butterfly states (docs/design/visual-v4.md §5.9.1, §4.3): focus, the empty figure,
+   stacked labels, the phone layout, the touch path and the lens. Layout lives in butterfly.css. */
+
+/* Focus on the band is Yellow (§2.4). */
+.bf :focus-visible {
+  outline: 2px solid var(--focus-band);
+  outline-offset: 2px;
+}
+
+/* Empty: the spine only, never fake bars. */
+.bf.is-empty {
+  height: 240px;
+}
+.bf-spine {
+  position: absolute;
+  left: calc(50% - 1px);
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--on-band);
+}
+
+/* "All of …" hides where it would run off the figure; the total row's summary still names it. */
+.bf-total .bf-lab.is-off {
+  display: none;
+}
+
+/* A row whose label would not fit left of its sell bar puts it on its own line, centred. */
+.bf-pools .bf-r.is-stacked {
+  height: auto;
+  grid-template-rows: auto 12px;
+  row-gap: 4px;
+  padding-block: 4px;
+}
+.bf-pools .bf-r.is-stacked .bf-lab {
+  position: relative;
+  top: auto;
+  right: auto;
+  z-index: 3;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: center;
+  translate: none;
+  padding: 0 8px;
+  background: var(--band);
+}
+.bf-pools .bf-r.is-stacked .bf-h {
+  grid-row: 2;
+}
+
+/* Phones: legends drop "price down / up", labels take their own centred line over 10 px bars. */
+@media (max-width: 52.49em) {
+  .bf {
+    margin-top: 24px;
+  }
+  .bf-head .long {
+    display: none;
+  }
+  .bf-pools .bf-r {
+    height: auto;
+    grid-template-rows: auto 10px;
+    row-gap: 4px;
+    padding-block: 5px;
+  }
+  .bf-pools .bf-lab {
+    position: relative;
+    top: auto;
+    right: auto;
+    z-index: 3;
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+    translate: none;
+    padding: 0 8px;
+    line-height: 1.4;
+    background: var(--band);
+  }
+  .bf-pools .bf-h {
+    grid-row: 2;
+    height: 10px;
+  }
+  .bf-total {
+    height: 44px;
+  }
+  .bf-total .bf-lab {
+    display: none;
+  }
+  .bf-total .bf-h {
+    height: 36px;
+  }
+  .bf-call {
+    height: 64px;
+  }
+  .bf-call-t {
+    width: 250px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .bf-gap {
+    display: none;
+  }
+}
+
+/* Touch: a row's link takes taps only once the row is lensed, so the first tap reads the row
+   and the second opens the pool. Rows and "Gap" are at least 44 px high. "Open pool" keeps its
+   text height, so the readout line stays two lines on phones, and takes its 44 × 44 hit area from
+   the centred `touch-hit` layer. */
+@media (pointer: coarse) {
+  .bf-pools .bf-r:not(.is-on) > .bf-link {
+    pointer-events: none;
+  }
+  .bf-pools .bf-r {
+    min-height: 44px;
+  }
+  .bf-gap {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+/* The lens: everything but the lensed row dims to 0.32 over 150 ms; from the keyboard at once.
+   Bars dim by opacity. Words that sit on a band patch over the spine (the bracket sentence, a
+   centred row label) dim by colour instead, so the patch stays opaque and keeps the spine hidden
+   behind them. These rules come last, after the layouts they change. */
+.bf .bf-pools .bf-r .bf-h,
+.bf-total {
+  transition: opacity 150ms ease;
+}
+.bf-pools .bf-lab b,
+.bf-pools .bf-lab .meta,
+.bf-call-t {
+  transition: color 150ms ease;
+}
+.bf-call-in {
+  transition: border-color 150ms ease;
+}
+.bf.is-instant .bf-pools .bf-r .bf-h,
+.bf.is-instant .bf-total,
+.bf.is-instant .bf-pools .bf-lab b,
+.bf.is-instant .bf-pools .bf-lab .meta,
+.bf.is-instant .bf-call-t,
+.bf.is-instant .bf-call-in {
+  transition: none;
+}
+.bf.is-lens .bf-pools .bf-r:not(.is-on) .bf-h,
+.bf.is-lens .bf-total {
+  opacity: 0.32;
+}
+.bf.is-lens .bf-pools .bf-r:not(.is-on) .bf-lab b,
+.bf.is-lens .bf-call-t {
+  color: rgb(255 255 255 / 0.32);
+}
+.bf.is-lens .bf-pools .bf-r:not(.is-on) .bf-lab .meta {
+  color: rgb(255 255 255 / 0.26);
+}
+.bf.is-lens .bf-call-in {
+  border-color: rgb(255 255 255 / 0.32);
+}
+.bf-pools .bf-r.is-on {
+  background: rgb(255 255 255 / 0.1);
+}
+/* A patched label on the lensed row takes the row's white 10 % too, so no darker box shows. */
+@media (max-width: 52.49em) {
+  .bf-pools .bf-r.is-on .bf-lab {
+    box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 0.1);
+  }
+}
+.bf-pools .bf-r.is-on.is-stacked .bf-lab {
+  box-shadow: inset 0 0 0 100vmax rgb(255 255 255 / 0.1);
+}
+
+/* Without a touch input "Open pool" never shows, so the hidden readouts leave it out too. */
+@media not (any-pointer: coarse) {
+  .bf-read.is-ghost .bf-open {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .bf-b,
+  .bf-seg,
+  .bf-call-in {
+    forced-color-adjust: none;
+  }
+}

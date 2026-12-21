@@ -1,0 +1,267 @@
+/* Pools and Gaps (docs/design/visual-v4.md §6.3, §6.5, §5.8). Page-local classes carry the
+   `lists-` prefix; the band, blocks, the pools table, rows, controls and states come from styles/
+   and components/. This sheet loads after styles/index.css (main.tsx). */
+
+/* ---------- Pools: the band, title and answer left (5 / 12), the field right (7 / 12) ---------- */
+.lists-pools {
+  --field-h: 420px;
+}
+.lists-grid {
+  display: grid;
+  gap: var(--s5);
+  margin-top: var(--s3);
+}
+.lists-left {
+  display: grid;
+  gap: var(--s5);
+  align-content: start;
+  min-width: 0;
+}
+.lists-left .answer {
+  max-width: 20ch;
+}
+.lists-field {
+  min-width: 0;
+}
+@media (min-width: 64em) {
+  .lists-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: var(--s7);
+  }
+  /* Four lines are kept for the answer, so a DEX's longer answer never moves the filter that
+     is being used. */
+  .lists-left .answer {
+    max-width: 22ch;
+    min-height: calc(4 * 1.08em);
+  }
+}
+
+/* The controls row: search up to 380, Rating, a spacer, Columns at the right edge. */
+.lists-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px var(--s4);
+  margin-top: var(--s6);
+}
+.lists-ctl .search {
+  flex: 0 1 380px;
+}
+.lists-spacer {
+  flex: 1;
+}
+@media (pointer: coarse) {
+  .btn.lists-cols {
+    height: 44px;
+  }
+}
+.lists-ph-ctl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  flex: 1 1 100%;
+}
+/* Two equal 44 px buttons on the band: white 14 % fill, white label, the sort arrow after it. */
+.lists-ph-ctl > .btn.ghost {
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  background: rgb(255 255 255 / 0.14);
+  box-shadow: none;
+  color: var(--on-band);
+  font-weight: 700;
+}
+
+/* ---------- Pools: the table sheet over the band ---------- */
+.lists-empty {
+  padding-inline: var(--s6);
+}
+.lists-error {
+  padding: var(--s6);
+}
+.lists-sheet .lists-skel-rows {
+  padding-inline: var(--s6);
+}
+.lists-compare {
+  margin-top: var(--s5);
+}
+
+@media (max-width: 52.49em) {
+  .lists-pools {
+    --field-h: 260px;
+  }
+  .lists-ctl {
+    margin-top: var(--s5);
+    gap: 12px var(--s2);
+  }
+  .lists-ctl .search {
+    flex: 1 1 100%;
+  }
+  .lists-empty,
+  .lists-sheet .lists-skel-rows {
+    padding-inline: var(--s4);
+  }
+  .lists-error {
+    padding: var(--s5) var(--s4);
+  }
+}
+
+/* ---------- Loading (ST1): the final heights, static blocks ---------- */
+.lists-skel-answer {
+  display: grid;
+  gap: 0.28em;
+  padding-block: 0.14em;
+}
+.lists-skel-dex {
+  display: grid;
+  gap: 4px;
+}
+.lists-skel-field .skel-stack {
+  gap: 6px;
+}
+.lists-skel-lens {
+  display: block;
+  height: 48px;
+  margin-block: 6px;
+}
+.lists-skel-rows .skel-stack {
+  gap: 0;
+}
+.lists-skel-rows.has-header {
+  padding-top: 44px;
+}
+.lists-skel-row {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  height: 64px;
+  border-bottom: 1px solid var(--line);
+}
+.lists-gaps-blk .lists-skel-row {
+  height: 70px;
+}
+@media (max-width: 52.49em) {
+  .lists-gaps-blk .lists-skel-row {
+    height: 100px;
+  }
+}
+
+/* ---------- Gaps: the title section, the band's lead and controls ---------- */
+.lists-gaps-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s4) var(--s6);
+}
+.lists-gaps-ctl {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px var(--s5);
+  font-weight: 650;
+}
+@media (max-width: 52.49em) {
+  .lists-gaps-ctl {
+    flex: 1 1 100%;
+    justify-content: space-between;
+  }
+}
+
+/* ---------- Gaps: the ranked rows in the block over the band ---------- */
+.lists-gap-row {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) auto;
+  min-height: 69px;
+}
+.lists-gap-say {
+  justify-self: start;
+  font-size: var(--t-data);
+  font-weight: 650;
+  line-height: 1.4;
+}
+.lists-gap-ratio {
+  display: none;
+  font-size: var(--t-data);
+  font-weight: 650;
+}
+.is-quiet :is(.lists-gap-say, .lists-gap-ratio) {
+  color: var(--text-2);
+}
+.lists-gap-none {
+  padding-block: 14px;
+  border-top: 2px solid var(--text-1);
+  font-size: var(--t-data);
+  color: var(--text-2);
+}
+.lists-gaps-foot .cap {
+  flex: 1 1 28ch;
+  margin: 0;
+}
+.lists-gaps-quiet > .disc-inner {
+  padding-top: var(--s4);
+}
+@media (max-width: 52.49em) {
+  .lists-gap-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    min-height: 99px;
+  }
+  .lists-gap-row .cell-pool {
+    grid-column: 1 / -1;
+  }
+  .lists-gap-say {
+    display: none;
+  }
+  .lists-gap-ratio {
+    display: block;
+  }
+}
+
+/* ---------- Gaps: the table view, a table sheet over the band ---------- */
+.lists-gtable .lists-turnover {
+  color: var(--text-1);
+}
+@media (max-width: 52.49em) {
+  /* The table scrolls inside its wrapper with a sticky first column and a fade at the trailing
+     edge (TB7). */
+  .lists-gtable-wrap {
+    overflow-x: auto;
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--s5)), transparent);
+  }
+  .lists-gtable-wrap :focus-visible {
+    outline-offset: -2px;
+  }
+  /* The sticky pool cell holds the stretched link here, so the ring goes on the row. */
+  .lists-gtable-wrap .row-link:focus-visible::after {
+    outline: none;
+  }
+  .lists-gtable-wrap tr:has(.row-link:focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+  .lists-gaps-blk .ptable {
+    --cell-x: var(--s4);
+  }
+  .ptable.lists-gtable th:first-child,
+  .ptable.lists-gtable td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background-color: var(--surface);
+    padding-right: var(--s4);
+  }
+  .ptable.lists-gtable th:first-child {
+    z-index: 3;
+  }
+  /* Inside the wrapper the header is not sticky (the wrapper is its scroll box), and the table
+     takes its natural width so nothing ellipsizes. */
+  .lists-gtable-wrap .ptable th {
+    top: 0;
+  }
+  .ptable.lists-gtable {
+    width: max-content;
+    min-width: 100%;
+  }
+  .lists-gtable .cell-pool {
+    width: 9.5rem;
+  }
+}

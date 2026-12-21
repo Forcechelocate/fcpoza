@@ -1,0 +1,402 @@
+/* 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh */
+/* App shell (docs/design/visual-v4.md §5.1): skip link, the banner (the snapshot or demo line,
+   then the app bar with the one <nav>: inline from 840 px, a 44 px tab strip below), the circle
+   freshness dot and the standalone-only dock; the ink footer is in footer.css. index.html draws
+   the same banner from markup before any script runs, with these classes. */
+
+.skip {
+  position: fixed;
+  left: 8px;
+  top: 8px;
+  z-index: 100;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 16px;
+  background: var(--text-1);
+  color: var(--canvas);
+  border-radius: var(--r-ctl);
+  font-size: var(--t-data);
+  font-weight: 700;
+  translate: 0 -200%;
+}
+.skip:focus-visible {
+  translate: none;
+}
+
+/* ---------- Snapshot and demo line: 32 px, one line, never wraps, at the top of the banner ---------- */
+.demo-line {
+  min-height: var(--line-h);
+  background: var(--note-bg);
+  box-shadow: var(--note-rule);
+  color: var(--text-2);
+  font-size: var(--t-small);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.demo-inner {
+  display: flex;
+  gap: var(--s4);
+  align-items: center;
+  min-height: var(--line-h);
+}
+.demo-inner .quiet-link {
+  flex: none;
+  min-height: var(--line-h);
+  font-size: var(--t-small);
+}
+/* The snapshot sentence takes the ellipsis as a last resort, never the trigger. */
+.snap-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 52.49em) {
+  .snap-wide,
+  .snap-more {
+    display: none;
+  }
+}
+@media (min-width: 52.5em) {
+  .snap-narrow {
+    display: none;
+  }
+}
+/* Below 360 px the trigger reads "About" and the snapshot sentence drops its day. */
+@media (max-width: 22.49em) {
+  .demo-more,
+  .snap-day {
+    display: none;
+  }
+}
+/* With the publisher's schedule the sentence has no day: below 440 px the clock time gives way
+   to the schedule, and below 375 px the schedule to the clock time. */
+@media (min-width: 23.4375em) and (max-width: 27.49em) {
+  .snap-clock {
+    display: none;
+  }
+}
+@media (max-width: 23.43em) {
+  .snap-often {
+    display: none;
+  }
+}
+/* Touch (A5): the trigger's 44 px hit area reaches down over the app bar's empty top edge. */
+@media (pointer: coarse) {
+  .demo-line {
+    position: relative;
+    z-index: 41;
+    overflow: clip visible;
+  }
+  .demo-inner .touch-hit::after {
+    left: -8px;
+    top: 0;
+    width: calc(100% + 8px);
+    height: 44px;
+    translate: none;
+  }
+}
+
+/* ---------- App bar: 64 px from 840 px, sticky; its hairline fades in past 8 px ---------- */
+.appbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--canvas);
+}
+/* With the data line on top, the banner sticks one line higher: the line scrolls away, the bar
+   stays. */
+.appbar:has(> .demo-line) {
+  top: calc(-1 * var(--line-h));
+}
+.appbar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: 0 1px 0 var(--line);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.appbar.is-scrolled::after {
+  opacity: 1;
+}
+.appbar-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  height: var(--bar-h);
+}
+
+/* The wordmark: the 22 px mark and "Depthwatch" at 21 px / 850, 10 px apart. */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--text-1);
+  font-size: var(--t-mark);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  flex: none;
+}
+.mark .m-spine {
+  fill: currentColor;
+}
+.mark .m-sell {
+  fill: var(--sell);
+}
+.mark .m-buy {
+  fill: var(--buy);
+  stroke: var(--buy-edge);
+  stroke-width: 0.5;
+}
+
+/* Nav: 15 px / 650, 28 px apart; the current item text-1 over a 4 px indicator. The short labels
+   show on the narrowest strip only (below). `.nav-tab` is a tab of index.html's markup copy. */
+.nav-short {
+  display: none;
+}
+.nav {
+  position: relative;
+  display: flex;
+  gap: 28px;
+  align-self: stretch;
+}
+.nav a,
+.nav .nav-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--t-data);
+  font-weight: 650;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.nav a[aria-current="page"] {
+  color: var(--text-1);
+}
+/* The focus ring sits on a label-sized layer, not around the bar-high link. */
+.nav a:focus-visible {
+  outline: none;
+}
+.nav a:focus-visible::before {
+  content: "";
+  position: absolute;
+  inset: 14px -6px;
+  border-radius: 6px;
+  outline: 2px solid var(--focus);
+  pointer-events: none;
+}
+/* Placed with left and width; moved by transform only (§4.2). */
+.nav-ind {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 0;
+  height: 4px;
+  border-radius: 2px 2px 0 0;
+  background: var(--nav-ind);
+  transform-origin: 0 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.nav-ind.is-on {
+  opacity: 1;
+}
+
+/* Freshness: an 8 px Green circle and the block eyebrow; a 40 px button. Never a square. */
+.fresh {
+  margin-left: auto;
+  margin-right: -12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--r-ctl);
+  color: var(--text-2);
+  font-size: var(--t-small);
+  white-space: nowrap;
+}
+.fresh-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex: none;
+}
+/* A published snapshot is not live: a grey circle, Tan once it is more than 8 hours old. */
+.fresh-dot.is-snapshot {
+  background: var(--text-2);
+}
+.fresh-dot.is-stale {
+  background: var(--warn);
+}
+.fresh-off {
+  width: 10px;
+  height: 10px;
+  color: var(--bad);
+  flex: none;
+}
+.fresh.is-offline .fresh-text {
+  color: var(--text-1);
+  font-weight: 650;
+}
+
+/* ---------- Phones, below 840 px: a 56 px bar plus the same <nav> as a 44 px tab strip ---------- */
+@media (max-width: 52.49em) {
+  .appbar-inner {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 0;
+    height: auto;
+  }
+  .appbar .brand {
+    height: var(--bar-h);
+  }
+  .fresh {
+    order: 2;
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    margin-right: -10px;
+    padding: 0;
+  }
+  .fresh-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .nav {
+    order: 3;
+    flex: 1 0 100%;
+    height: var(--strip-h);
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+  .nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav a,
+  .nav .nav-tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 10px;
+    font-weight: 700;
+  }
+  .nav a:focus-visible::before {
+    inset: 6px 2px;
+  }
+  /* The strip's indicator is inset 10 px inside its tab. */
+  .nav a[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: 0;
+    height: 4px;
+    border-radius: 2px 2px 0 0;
+    background: var(--nav-ind);
+  }
+  .nav-ind {
+    display: none;
+  }
+}
+/* Where the strip scrolls, each edge with tabs past it fades over the gutter (Nav.tsx sets the
+   classes). */
+@media (max-width: 52.49em) {
+  .nav.is-over-end {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--gutter)), transparent);
+  }
+  .nav.is-over-start {
+    mask-image: linear-gradient(to left, #000 calc(100% - var(--gutter)), transparent);
+  }
+  .nav.is-over-start.is-over-end {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--gutter),
+      #000 calc(100% - var(--gutter)),
+      transparent
+    );
+  }
+}
+/* Below about 425 px Scorecards and Methodology take their short labels ("Scores", "Method"), so
+   no tab is cut; the links keep their full names. */
+@media (max-width: 26.56em) {
+  .nav .nav-long {
+    display: none;
+  }
+  .nav .nav-short {
+    display: inline;
+  }
+}
+/* PH3: a bottom bar only in an installed app; a browser tab keeps the top strip. */
+@media (max-width: 52.49em) and (display-mode: standalone) {
+  .appbar .nav {
+    display: none;
+  }
+  /* The dock: Gray 100, one 48 px tab per item (four or five), sticky at the bottom of the app
+     column. */
+  .dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 45;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 4px;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+    background: var(--g100);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -12px 32px -12px rgb(10 11 13 / 0.35);
+  }
+  .dock a {
+    display: grid;
+    place-items: center;
+    height: 48px;
+    border-radius: var(--r-ctl);
+    font-size: var(--t-ui);
+    font-weight: 700;
+    color: rgb(255 255 255 / 0.8);
+  }
+  .dock a[aria-current="page"] {
+    background: var(--blue);
+    color: #ffffff;
+  }
+  .dock a:focus-visible {
+    outline-color: var(--focus-band);
+    outline-offset: -2px;
+  }
+}
+
+/* <main> takes the room the app column leaves. While a route's skeleton shows, or during the
+   route cross-fade, it fills the first viewport under the chrome, so the footer never flashes up
+   before the content arrives. `:is()` keeps the rule valid where the pseudo-class is unknown. */
+main {
+  flex: 1 0 auto;
+  outline: none;
+}
+main:is(:has(.skel-stack), :root:active-view-transition *) {
+  min-height: calc(100dvh - var(--chrome-h));
+}
+:root:has(.demo-line) main:is(:has(.skel-stack), :root:active-view-transition *) {
+  min-height: calc(100dvh - var(--chrome-h) - var(--line-h));
+}
+/* The first view waits a moment for the landing route's data (lib/firstView.ts): nothing in
+   <main> paints until its timeline starts, or the wait ends. */
+:root[data-first-view="wait"] main {
+  opacity: 0;
+}

@@ -1,0 +1,183 @@
+/**
+ * The pools table's model, shared by Pools and Token (docs/design/visual-v4.md §5.8, TB4, TB6,
+ * TB7): the sort keys and their labels, the optional columns, the order (nulls last in both
+ * directions), the `sort` / `dir` / `cols` URL state, and the reason an unknown value gives (D6).
+ *
+ * The API sorts by every key, spread at $10K and top LP share included, over all the matching
+ * pools; both must be sortable because on phones the row's value is the sort metric (TB7).
+ * Formatting only: every value and every order is the API's.
+ */
+import type { PoolMetaDto, PoolSort, PoolSummary, SortDir } from '../api/types.js'
+import { ago, dated, NB, pairLabel, poolDesc, SNAPSHOT_CLOCK, shortAddress } from './format.js'
+import { sortSummaries } from './sort.js'
+
+export type PoolsSortKey = PoolSort
+export type OptionalColumn = 'tvl' | 'gap' | 'top' | 'price' | 'updated'
+
+/** Header and sort-sheet labels, in the sheet's order (§5.10), then the top LP share. */
+export const SORT_LABEL: Readonly<Record<PoolsSortKey, string>> = {
+  health: 'Health',
+  depth: `Depth ±2${NB}%`,
+  spread: 'Spread at $10K',
+  volume: `24${NB}h volume`,
+  tvl: 'TVL',
+  gap: 'Gap score',
+  top: 'Top LP share',
+}
+export const SORT_KEYS = Object.keys(SORT_LABEL) as PoolsSortKey[]
+
+/** The sort as the phone button says it: "Sort: health", "Sort: top LP". */
+export const SORT_SHORT: Readonly<Record<PoolsSortKey, string>> = {
+  health: 'health',
+  depth: 'depth',
+  spread: 'spread',
+  volume: 'volume',
+  gap: 'gap score',
+  tvl: 'TVL',
+  top: 'top LP',
+}
+
+/** The optional columns, in the Columns popover's order. */
+export const OPTIONAL_COLUMNS: ReadonlyArray<{ key: OptionalColumn; label: string }> = [
+  { key: 'tvl', label: 'TVL' },
+  { key: 'gap', label: 'Gap score' },
+  { key: 'top', label: 'Top LP share' },
+  { key: 'price', label: 'Price' },
+  { key: 'updated', label: 'Updated' },
+]
+
+/**
+ * Whether any of these pools has its top LP share measured. Where none has (LP ownership was not
+ * indexed), the share is neither a sort nor a column: it would be "—" on every row.
+ */
+export function hasTopShare(pools: readonly PoolSummary[]): boolean {
+  return pools.some((p) => p.ownerTop1Share !== null)
+}
+
+/**
+ * The sort keys and optional columns offered: every one, less the top LP share when no pool has
+ * it, unless it is already chosen (a shared link), so the choice stays visible and undoable.
+ */
+export function offeredSorts(topShare: boolean, sort: PoolsSortKey): PoolsSortKey[] {
+  return SORT_KEYS.filter((k) => k !== 'top' || topShare || sort === 'top')
+}
+export function offeredColumns(
+  topShare: boolean,
+  cols: readonly OptionalColumn[],
+): ReadonlyArray<{ key: OptionalColumn; label: string }> {
+  return OPTIONAL_COLUMNS.filter((c) => c.key !== 'top' || topShare || cols.includes('top'))
+}
+
+/** Lower is better for spread, so its first click sorts ascending; every other metric descends. */
+export function defaultDir(key: PoolsSortKey): SortDir {
+  return key === 'spread' ? 'asc' : 'desc'
+}
+
+export interface TableState {
+  sort: PoolsSortKey
+  dir: SortDir
+  cols: OptionalColumn[]
+}
+
+/** A header click: the same column flips its direction, a new one starts at its default. */
+export function nextSort(
+  cur: Pick<TableState, 'sort' | 'dir'>,
+  key: PoolsSortKey,
+): Pick<TableState, 'sort' | 'dir'> {
+  if (key === cur.sort) return { sort: key, dir: cur.dir === 'desc' ? 'asc' : 'desc' }
+  return { sort: key, dir: defaultDir(key) }
+}
+
+/** `sort`, `dir` and `cols` from the URL; unknown values fall back to the defaults. */
+export function readTableState(params: URLSearchParams, defaultSort: PoolsSortKey): TableState {
+  const raw = params.get('sort') ?? ''
+  const sort = (SORT_KEYS as readonly string[]).includes(raw) ? (raw as PoolsSortKey) : defaultSort
+  const d = params.get('dir')
+  const dir: SortDir = d === 'asc' || d === 'desc' ? d : defaultDir(sort)
+  const known = new Set<string>(OPTIONAL_COLUMNS.map((c) => c.key))
+  const cols = (params.get('cols') ?? '')
+    .split(',')
+    .filter((c): c is OptionalColumn => known.has(c))
+  return { sort, dir, cols: [...new Set(cols)] }
+}
+
+/** The `cols` value: the chosen columns in the popover's order, or '' for none. */
+export function colsParam(cols: readonly OptionalColumn[]): string {
+  return OPTIONAL_COLUMNS.map((c) => c.key)
+    .filter((k) => cols.includes(k))
+    .join(',')
+}
+
+/**
+ * A stable sort with nulls last in both directions (TB4), the API's order: sorting by health also
+ * puts the unrated pools after the rated ones in both directions. The rows on screen keep their
+ * order while a new one loads.
+ */
+export function sortPools(
+  items: readonly PoolSummary[],
+  key: PoolsSortKey,
+  dir: SortDir,
+): PoolSummary[] {
+  return sortSummaries(items, key, dir)
+}
+
+/** The shared scale of the row depth glyphs: the largest side of any row (CH8). */
+export function glyphMax(pools: readonly PoolSummary[]): number {
+  return Math.max(0, ...pools.flatMap((p) => [p.depth2DownUsd ?? 0, p.depth2UpUsd ?? 0]))
+}
+
+/**
+ * The caption's freshness (TB6): one value repeated on every row becomes "All pools updated 2 min
+ * ago"; otherwise the oldest and newest, and the per-row values sit in the Updated column. On a
+ * published snapshot the time carries its year ("All pools updated 25 Oct 2026, 11:30 UTC").
+ */
+export function updatedCaption(pools: readonly PoolSummary[], now: number): string {
+  const times = pools.map((p) => p.updatedAt).filter((t): t is number => t !== null)
+  if (!times.length) return ''
+  const at = (ts: number) => (now === SNAPSHOT_CLOCK ? dated(ts) : ago(ts, now))
+  const oldest = at(Math.min(...times))
+  const newest = at(Math.max(...times))
+  if (oldest === newest) return `All pools updated ${newest}`
+  return `Updated ${oldest} to ${newest}`
+}
+
+/** Why a value is "—" (D6), worded per column. */
+export const UNKNOWN_REASON = {
+  depth: 'Depth is unknown: a token in this pool has no USD price.',
+  spread: 'No spread: a token in this pool has no USD price.',
+  volume: `No 24${NB}h volume is measured for this pool yet.`,
+  gap: 'No gap score: the 24 h volume or the depth is unknown.',
+  top: 'Owners are not indexed for this pool, or the indexed ones cover too little of it.',
+  price: 'No snapshot of this pool yet.',
+  updated: 'This pool has not been snapshotted yet.',
+} as const
+
+/** Why a pool's TVL is unknown: v4 pools share one contract; otherwise a token has no price. */
+export function tvlReason(dex: string): string {
+  return dex === 'uniswap-v4'
+    ? 'Uniswap v4 pools share one singleton contract, so pool TVL is not reported.'
+    : 'TVL is unknown: a token in this pool has no USD price.'
+}
+
+/**
+ * What tells apart pools of one list that would read the same (pair, DEX, fee, stable): the tick
+ * spacing when no other pool of the group has it ("tick spacing 50"), else the short address or
+ * v4 pool id ("0x1234…abcd"). Pools with a name of their own are absent.
+ */
+export function poolTieBreaks(pools: readonly PoolMetaDto[]): Map<string, string> {
+  const groups = new Map<string, PoolMetaDto[]>()
+  for (const p of pools) {
+    const name = `${pairLabel(p.token0, p.token1)}, ${poolDesc(p)}`
+    groups.set(name, [...(groups.get(name) ?? []), p])
+  }
+  const out = new Map<string, string>()
+  for (const group of groups.values()) {
+    if (group.length < 2) continue
+    for (const p of group) {
+      const spacing = p.tickSpacing
+      const unique = spacing !== null && group.filter((q) => q.tickSpacing === spacing).length === 1
+      out.set(p.id, unique ? `tick spacing ${spacing}` : shortAddress(p.address ?? p.poolId))
+    }
+  }
+  return out
+}
